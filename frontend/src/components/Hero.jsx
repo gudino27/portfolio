@@ -4,8 +4,6 @@ import QuantumSphere from './QuantumSphere'
 import QuantumLab from './QuantumLab'
 import BlochSphere from './BlochSphere'
 
-// ?sphere=bloch shows the Bloch-sphere version (a preview while choosing between the two)
-const BLOCH = typeof location !== 'undefined' && new URLSearchParams(location.search).get('sphere') === 'bloch'
 
 // The page's one load moment: the name resolves out of the cipher, letter by
 // letter, while the quantum sphere settles beside it. Everything else on the
@@ -184,10 +182,10 @@ export default function Hero() {
                 </button>
               </div>
             )}
-            {sphere === true && BLOCH && <QuantumSphere labRef={labRef} backdrop />}
-            {sphere === true && (BLOCH ? <BlochSphere labRef={labRef} /> : <QuantumSphere labRef={labRef} />)}
+            {sphere === true && <QuantumSphere labRef={labRef} backdrop />}
+            {sphere === true && <BlochSphere labRef={labRef} />}
           </div>
-          <QuantumLab labRef={labRef} bloch={BLOCH} />
+          <QuantumLab labRef={labRef} bloch />
         </div>
       </div>
     </section>
