@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm Repair Simulator</title>
+<style>
+:root {
+  --bank: #eb6834; --rebuilt: #1baf7a; --recover: #eda100; --lost: #e34948; --tree: #4fa3ff;
+  --ui: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+body[data-scene="space"] { --bg: #0b1020; --panel: #121a2e; --btn: #1b2540; --line: #263352; --fg: #e8ecf5; --muted: #8a93a8; --bot: #4fa3ff; }
+body[data-scene="medical"] { --bg: #0d0406; --panel: #1b0a0e; --btn: #2c1319; --line: #4a222b; --fg: #f5e9ea; --muted: #b9999e; --bot: #6fe0ff; }
+body[data-scene="tool"] { --bg: #060809; --panel: #10161a; --btn: #1b2429; --line: #2c373d; --fg: #e9eef0; --muted: #9aa5ab; --bot: #6fe0ff; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--ui); }
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; padding: 14px 16px; min-height: 100%; }
+@media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } body[data-settled="close"] .stage > .info { display: none; } }
+.stage { display: grid; gap: 8px; min-width: 0; align-content: start; }
+h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.sub { margin: 0; color: var(--muted); font-size: 13px; min-height: 1.45em; }
+.canvaswrap { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+.closeonly { position: absolute; inset: 0; pointer-events: none; opacity: calc(1 - var(--graph, 0)); }
+.narration { position: absolute; left: 14px; top: 12px; margin: 0; max-width: min(44ch, calc(100% - 28px)); padding: 7px 12px; border-radius: 8px;
+  background: rgba(0, 0, 0, .58); color: #fff; font: 600 17px/1.35 var(--ui); opacity: 0; text-wrap: balance; }
+.tag { position: absolute; left: 10px; bottom: 9px; margin: 0; max-width: calc(100% - 230px); padding: 2px 7px; border-radius: 5px;
+  background: rgba(0, 0, 0, .5); color: rgba(255, 255, 255, .8); font: 11px/1.4 var(--ui); pointer-events: none; }
+.zoom { position: absolute; right: 10px; bottom: 9px; }
+.info { opacity: var(--graph, 0); }
+body[data-settled="close"] .info { visibility: hidden; }
+body[data-settled="close"] .row.info { display: none; }
+body.nocaptions .narration, body.nocaptions .caption { visibility: hidden; }
+.caption { margin: 0; font-size: 16px; min-height: 2.9em; max-width: 95ch; }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.legend i.ln { width: 18px; height: 0; border-radius: 0; border-top: 2px solid; vertical-align: 3px; }
+.rail { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; display: grid; gap: 6px; }
+.box h2 { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.box h2 small { font-size: 11px; letter-spacing: 0; text-transform: none; font-weight: 400; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+button { font: 600 13px var(--ui); color: var(--fg); background: var(--btn); border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; min-height: 30px; cursor: pointer; }
+button:hover { border-color: var(--bot); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--bot); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--bot); color: #06101f; border-color: var(--bot); }
+button.primary { background: var(--rebuilt); color: #04130c; border-color: var(--rebuilt); }
+label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+input[type=range] { flex: 1; min-width: 0; }
+output { font: 12px var(--mono); min-width: 3.2em; text-align: right; }
+.stats { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin: 0; font: 14px var(--mono); font-variant-numeric: tabular-nums; }
+.stats dt { color: var(--muted); font: 13px var(--ui); }
+.stats dd { margin: 0; text-align: right; }
+.stats .wide { grid-column: 1 / -1; text-align: left; color: var(--muted); font: 12px var(--ui); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13.5px; }
+.steps li { display: flex; gap: 8px; align-items: baseline; color: var(--muted); }
+.steps li b { font-family: var(--mono); width: 1.2em; text-align: center; }
+.steps li.done { color: var(--fg); } .steps li.done b { color: var(--rebuilt); }
+.steps li.now { color: var(--fg); font-weight: 600; } .steps li.now b { color: var(--recover); }
+.log { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 12.5px; color: var(--muted); min-height: 6.2em; align-content: start; }
+.log li:first-child { color: var(--fg); }
+.ok { color: var(--rebuilt); } .bad { color: var(--lost); } .warn { color: var(--recover); }
+.visually-hidden:where(:not(:focus-within, :active)) { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important;
+  width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
+</style>
+</head>
+<body data-scene="space" data-view="close" data-settled="close">
+<div class="app">
+  <main class="stage">
+    <header>
+      <h1 id="title">Swarm Repair Simulator</h1>
+      <p class="sub" id="sub"></p>
+    </header>
+    <div class="canvaswrap">
+      <canvas id="cv" role="img" aria-label="Animated view of the nanobot swarm" aria-describedby="sub"></canvas>
+      <div class="closeonly"><p class="narration" id="narration" aria-hidden="true"></p></div>
+      <p class="tag" id="tag"></p>
+      <button type="button" class="zoom" id="zoom" aria-keyshortcuts="Z"></button>
+    </div>
+    <p class="caption info" id="caption"></p>
+    <ul class="legend info" role="list">
+      <li><i style="background:var(--bot)"></i>Bot (brighter = more power)</li>
+      <li><i style="background:var(--bank);border-radius:2px;transform:rotate(45deg)"></i>Memory bank</li>
+      <li><i style="background:transparent;border:1.5px solid var(--muted)"></i>Destroyed</li>
+      <li><i style="background:var(--recover)"></i>Bit rebuilt by peeling (held elsewhere)</li>
+      <li><i style="background:var(--rebuilt)"></i>Bot rebuilt</li>
+      <li><span style="color:var(--lost);font-weight:700;margin-right:6px">×</span>Bit lost for good</li>
+      <li><i class="ln" style="border-color:var(--tree)"></i>Kruskal broadcast tree</li>
+      <li><i class="ln" style="border-color:var(--tree)"></i><i class="ln" style="border-color:var(--bank)"></i><i class="ln" style="border-color:var(--rebuilt)"></i>Menger paths (share no bot)</li>
+      <li><i class="ln" style="border-color:var(--recover)"></i>Peeling: a check rebuilds its one missing bit</li>
+      <li><i style="background:rgba(237,161,0,.3);border-radius:2px;border:1px solid var(--recover)"></i>Host spot harvested (1/2 = half its safe limit)</li>
+    </ul>
+    <p class="visually-hidden" id="announce" aria-live="polite"></p>
+  </main>
+
+  <aside class="rail">
+    <div class="box">
+      <h2>Setting</h2>
+      <div class="row" id="scenes">
+        <button type="button" data-scene="space" aria-pressed="true">Space</button>
+        <button type="button" data-scene="medical" aria-pressed="false">Medical</button>
+        <button type="button" data-scene="tool" aria-pressed="false">Tool</button>
+      </div>
+      <div class="row">
+        <button type="button" id="play" class="primary">Play the story</button>
+        <button type="button" id="pause">Pause</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+    </div>
+    <div class="box">
+      <h2>You control</h2>
+      <div class="row">
+        <button type="button" id="cmd">Send command</button>
+        <button type="button" id="power">Power failure</button>
+        <button type="button" id="strike" aria-label="Strike a random region">Strike</button>
+      </div>
+      <div class="row" role="group" aria-label="What a click on the scene does">
+        <span class="sub">A click:</span>
+        <button type="button" id="modeBlast" aria-pressed="true">destroys a region</button>
+        <button type="button" id="modeTarget" aria-pressed="false">picks target</button>
+      </div>
+      <label for="radius">Blast size <input type="range" id="radius" min="0.06" max="0.35" step="0.01" value="0.2"><output id="radiusOut" for="radius"></output></label>
+      <div class="row">
+        <label for="auto"><input type="checkbox" id="auto" checked> Automatic response</label>
+        <label for="captions"><input type="checkbox" id="captions" checked> Captions</label>
+      </div>
+      <div class="row" id="manualRow" hidden>
+        <button type="button" id="peel">Recover data</button>
+        <button type="button" id="repair">Self-repair</button>
+        <button type="button" id="tree">Rebuild tree</button>
+      </div>
+      <div class="row info">
+        <label for="showLinks"><input type="checkbox" id="showLinks" checked> Light links</label>
+        <label for="showHost"><input type="checkbox" id="showHost" checked> Host material</label>
+      </div>
+    </div>
+    <div class="box info">
+      <h2>The swarm does this by itself</h2>
+      <ol class="steps" id="steps">
+        <li data-ph="detect"><b>·</b><span>Detect the loss</span></li>
+        <li data-ph="peel"><b>·</b><span>Recover data (peeling)</span></li>
+        <li data-ph="repair"><b>·</b><span>Self-repair, ring by ring</span></li>
+        <li data-ph="tree"><b>·</b><span>Rebuild broadcast tree (Kruskal)</span></li>
+        <li data-ph="heal"><b>·</b><span></span></li>
+      </ol>
+    </div>
+    <div class="box info">
+      <h2>Live readout <small>· measured in this run</small></h2>
+      <dl class="stats">
+        <dt>Bots working</dt><dd id="sBots"></dd>
+        <dt>Knowledge kept</dt><dd id="sKnow"></dd>
+        <dt>Average power</dt><dd id="sPower"></dd>
+        <dd class="wide" id="sPowerFrom"></dd>
+        <dt>Disjoint paths to target</dt><dd id="sPaths">–</dd>
+        <dt>Last recovery</dt><dd id="sVerify">–</dd>
+        <dt>Host material taken</dt><dd id="sTaken">0</dd>
+        <dt>Host spots at safe limit</dt><dd id="sLimit">0</dd>
+        <dt>Bots left unbuilt (limit)</dt><dd id="sRefused">0</dd>
+      </dl>
+    </div>
+    <div class="box info">
+      <h2>Event log</h2>
+      <ul class="log" id="log" role="list"></ul>
+    </div>
+  </aside>
+</div>
+
+<script src="swarm_core.js"></script>
+<script src="swarm_sim.js"></script>
+</body>
+</html>

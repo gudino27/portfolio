@@ -2,29 +2,30 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Applies a stored light/dark choice before first paint. A file, not inline: the CSP allows only 'self' scripts. -->
+    <script src="/theme-init.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preload" href="/fonts/inter-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/fonts/fonts.css" />
-    <meta name="description" content="Jaime Gudino: CS student building production systems at Washington State University. Full-stack, iOS, and ML." />
+    <meta name="description" content="Jaime Gudino: software developer and Washington State University computer science graduate. Web applications, iOS and machine learning." />
 
     <!-- Open Graph (LinkedIn + general sharing) -->
     <meta property="og:type"        content="website" />
     <meta property="og:url"         content="https://jaimegudino.com/" />
-    <meta property="og:title"       content="Jaime Gudino: CS Student & Developer" />
-    <meta property="og:description" content="Building production systems at WSU. Full-stack React, native Swift iOS, applied ML research, and self-hosted infrastructure." />
+    <meta property="og:title"       content="Jaime Gudino: Software Developer" />
+    <meta property="og:description" content="Web applications, native iPhone apps and machine learning, self-hosted. WSU computer science, December 2026." />
     <meta property="og:image"       content="https://jaimegudino.com/og-image.png" />
     <meta property="og:image:width"  content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale"      content="en_US" />
     <meta name="author" content="Jaime Gudino" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191c20" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://jaimegudino.com/" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" />
     <meta name="publication_date" content="2026-05-30" />
 
-    <title>Jaime Gudino: CS Student & Developer</title>
+    <title>Jaime Gudino: Software Developer</title>
   </head>
   <body>
     <div id="root"></div>

@@ -8,3 +8,4 @@ dist/
 
 # Resume lives only on the server, never in git
 public/resume.pdf
+dist-ssr/

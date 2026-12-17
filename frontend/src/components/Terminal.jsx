@@ -1,3 +1,5 @@
+// JetBrains Mono here, not the page's Plex Mono: the welcome box uses box-drawing characters Plex's latin subset lacks
+import '@fontsource/jetbrains-mono/400.css'
 import { lazy, Suspense, useEffect, useRef, useState, useCallback } from 'react'
 import { battle } from '../battleState'
 
@@ -68,8 +70,8 @@ const COMMANDS = {
   ],
   projects: () => [
     '  [LIVE]  gudinocustom.com       : cabinet shop site + back office, iOS admin app',
-    '  [LIVE]  virtual-counselor.org  : RAG advising pipeline, 81.67% accuracy',
-    '  [LIVE]  CougarPark             : ML parking prediction, XGBoost + LightGBM',
+    '  [LIVE]  virtual-counselor.org  : degree planner + advising chat for WSU students',
+    '  [LIVE]  CougarPark             : parking predictions for WSU campus lots',
     '  [BUILD] apparel platform       : NestJS + React e-commerce, Stripe, BullMQ render queues',
     '  [LOCAL] brain-mcp              : JARVIS-style 3D neural visualizer for Claude',
   ],
@@ -93,7 +95,7 @@ const COMMANDS = {
     '  TIP: open multiple tabs and watch them battle.',
   ],
   ls: () => [
-    '  about/  projects/  techstack/  experience/  education/  contact/',
+    '  about/  work/  experience/  education/  recent/  contact/',
   ],
   sudo: () => ['  sudo: Permission denied. Nice try.'],
   pwd:  () => ['  /jaime/portfolio'],
@@ -103,16 +105,25 @@ const COMMANDS = {
   uname: () => ['  JaimeOS 1.0.0: Powered by React + Vite + Cloudflare'],
 }
 
-const WELCOME = [
+// The box is drawn to fit: 72 columns on a wide screen, 36 on a phone.
+const WELCOME_WIDE = [
   '  ┌─ NEURAL TERMINAL ──────────────────────────────────────────────────┐',
-  '  │  Jaime@WSU: portfolio interface                                   │',
+  '  │  Jaime@WSU: portfolio interface                                    │',
   '  │  type  help  to see available commands                             │',
   '  │  press  `  or  ESC  to close                                       │',
   '  └────────────────────────────────────────────────────────────────────┘',
 ]
+const WELCOME_NARROW = [
+  '  ┌─ NEURAL TERMINAL ──────────────┐',
+  '  │  Jaime@WSU: portfolio          │',
+  '  │  type  help  for commands      │',
+  '  │  tap outside to close          │',
+  '  └────────────────────────────────┘',
+]
+const welcome = () => (typeof window !== 'undefined' && window.innerWidth < 640 ? WELCOME_NARROW : WELCOME_WIDE)
 
 export default function Terminal({ open, onClose }) {
-  const [history, setHistory]       = useState([{ type: 'system', lines: WELCOME }])
+  const [history, setHistory]       = useState([{ type: 'system', lines: welcome() }])
   const [input, setInput]           = useState('')
   const [cmdHistory, setCmdHistory] = useState([])
   const [cmdIdx, setCmdIdx]         = useState(-1)
@@ -126,7 +137,7 @@ export default function Terminal({ open, onClose }) {
   useEffect(() => {
     if (open) {
       setTimeout(() => inputRef.current?.focus(), 80)
-      setHistory([{ type: 'system', lines: WELCOME }])
+      setHistory([{ type: 'system', lines: welcome() }])
       setBattleMode(false)
       battle.simulate = false
     }
@@ -146,7 +157,7 @@ export default function Terminal({ open, onClose }) {
     if (cmd === 'clear') {
       setBattleMode(false)
       battle.simulate = false
-      setHistory([{ type: 'system', lines: WELCOME }])
+      setHistory([{ type: 'system', lines: welcome() }])
       return
     }
 
@@ -234,28 +245,32 @@ export default function Terminal({ open, onClose }) {
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
       <div
+        data-terminal
+        role="dialog"
+        aria-modal="true"
+        aria-label="Terminal"
         className="w-full max-w-3xl rounded-2xl overflow-hidden border border-zinc-700/60 shadow-2xl"
         style={{ background: '#0a0a0b', height: '78vh', display: 'flex', flexDirection: 'column' }}
       >
         {/* Title bar */}
         <div className="flex items-center gap-2 px-4 py-3 border-b border-zinc-800 shrink-0"
              style={{ background: '#111113' }}>
-          <button onClick={onClose}
+          <button onClick={onClose} aria-label="Close terminal"
             className="w-3 h-3 rounded-full bg-red-500/80 hover:bg-red-400 transition-colors" />
           <div className="w-3 h-3 rounded-full bg-zinc-600/60" />
           <div className="w-3 h-3 rounded-full bg-zinc-600/60" />
-          <span className="ml-3 font-mono text-xs text-zinc-500 select-none">
+          <span className="ml-3 font-mono text-xs text-zinc-450 select-none">
             {battleMode ? 'neural-battle: 3D combat mode' : 'neural-terminal: Jaime@WSU'}
           </span>
           {battleMode ? (
-            <span className="ml-auto font-mono text-[10px] px-2 py-0.5 rounded border animate-pulse"
+            <span className="ml-auto font-mono text-xs px-2 py-0.5 rounded border animate-pulse"
               style={{ color: promptColor, borderColor: promptColor+'50', background: promptColor+'16' }}>
               <span style={{ color: promptColor }}>F[0]</span>
-              <span className="text-zinc-600 mx-1">vs</span>
+              <span className="text-zinc-450 mx-1">vs</span>
               <span style={{ color: promptColor2 }}>F[1]</span>
             </span>
           ) : (
-            <span className="ml-auto font-mono text-[10px] px-2 py-0.5 rounded border"
+            <span className="ml-auto font-mono text-xs px-2 py-0.5 rounded border"
               style={{ color: promptColor, borderColor: promptColor+'40', background: promptColor+'12' }}>
               {faction === 0 ? 'FACTION: GOLD' : 'FACTION: CRIMSON'}
             </span>
@@ -266,24 +281,24 @@ export default function Terminal({ open, onClose }) {
         {battleMode ? (
           <div className="relative overflow-hidden" style={{ flex: '1 1 0', minHeight: 0 }}>
             <Suspense fallback={
-              <div className="absolute inset-0 flex items-center justify-center font-mono text-xs text-zinc-600">
+              <div className="absolute inset-0 flex items-center justify-center font-mono text-xs text-zinc-450">
                 loading three.js...
               </div>
             }>
               <BattleScene alwaysOn />
             </Suspense>
             <div className="absolute bottom-3 left-0 right-0 text-center pointer-events-none">
-              <span className="font-mono text-[10px] text-zinc-600">type  battle  to disengage</span>
+              <span className="font-mono text-xs text-zinc-450">type  battle  to disengage</span>
             </div>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto px-4 py-4 font-mono text-sm leading-relaxed"
+          <div className="flex-1 overflow-y-auto overflow-x-auto px-4 py-4 font-mono text-[0.8rem] sm:text-sm leading-relaxed"
                style={{ scrollbarWidth: 'thin' }}>
             {history.map((entry, i) => {
               if (entry.type === 'input') return (
                 <div key={i} className="flex gap-2 mb-1">
                   <span style={{ color: promptColor }}>Jaime@WSU</span>
-                  <span className="text-zinc-600">~$</span>
+                  <span className="text-zinc-450">~$</span>
                   <span className="text-zinc-100">{entry.text}</span>
                 </div>
               )
@@ -308,7 +323,7 @@ export default function Terminal({ open, onClose }) {
         <div className="flex items-center gap-2 px-4 py-3 border-t border-zinc-800 shrink-0"
              style={{ background: '#0d0d0f' }}>
           <span style={{ color: promptColor }} className="font-mono text-sm shrink-0">Jaime@WSU</span>
-          <span className="text-zinc-600 font-mono text-sm shrink-0">~$</span>
+          <span className="text-zinc-450 font-mono text-sm shrink-0">~$</span>
           <input
             ref={inputRef}
             value={input}

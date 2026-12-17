@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { prefersReducedMotion } from './usePrefersReducedMotion'
 
 export default function useCountUp(target, duration = 1400, inView = false) {
   const [value, setValue] = useState(0)
 
   useEffect(() => {
     if (!inView) return
+    if (prefersReducedMotion()) { setValue(target); return }
     const start = performance.now()
     const isFloat = String(target).includes('.')
     const decimals = isFloat ? (String(target).split('.')[1] || '').length : 0

@@ -12,11 +12,23 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        cond: ['"IBM Plex Sans Condensed"', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
-        zinc: { 950: '#09090b' },
+        // The page's tokens: each is a light-dark() pair in index.css, so a
+        // class like text-muted follows the scheme. No /alpha on these.
+        paper:   'var(--paper)',
+        surface: 'var(--surface)',
+        ink:     'var(--ink)',
+        muted:   'var(--muted)',
+        rule:    'var(--rule)',
+        accent:  'var(--accent)',
+        live:    'var(--live)',
+        maple:   'var(--maple)',
+        // 450 is the dimmest grey that still passes 4.5:1 on zinc-950/900/800
+        zinc: { 450: '#8e8e98', 950: '#09090b' },
         wsu: {
           50:  '#ffe4e9',
           100: '#ffbcc7',

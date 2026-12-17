@@ -546,7 +546,7 @@ export default function BattleScene({ alwaysOn = false }) {
       {/* Health HUD */}
       <div className="absolute top-3 left-0 right-0 flex items-center justify-center gap-6 pointer-events-none z-10">
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[10px] tracking-widest" style={{color:F3[0].hex}}>F[GOLD]</span>
+          <span className="font-mono text-xs tracking-widest" style={{color:F3[0].hex}}>F[GOLD]</span>
           <div className="flex gap-1 ml-1">
             {[...Array(6)].map((_,i)=>(
               <div key={i} className="w-2 h-2 rounded-full transition-all duration-500"
@@ -554,7 +554,7 @@ export default function BattleScene({ alwaysOn = false }) {
             ))}
           </div>
         </div>
-        <span className="font-mono text-[10px] text-zinc-600">
+        <span className="font-mono text-xs text-zinc-450">
           {winner===-1 ? 'vs' : `★ ${F3[winner].label} WINS`}
         </span>
         <div className="flex items-center gap-1.5">
@@ -564,7 +564,7 @@ export default function BattleScene({ alwaysOn = false }) {
                 style={{background: i<health[1] ? F3[1].hex : '#27272a', boxShadow: i<health[1] ? `0 0 6px ${F3[1].hex}80` : 'none'}} />
             ))}
           </div>
-          <span className="font-mono text-[10px] tracking-widest" style={{color:F3[1].hex}}>F[CRIMSON]</span>
+          <span className="font-mono text-xs tracking-widest" style={{color:F3[1].hex}}>F[CRIMSON]</span>
         </div>
       </div>
 
@@ -585,7 +585,7 @@ export default function BattleScene({ alwaysOn = false }) {
       )}
 
       <div className="absolute bottom-3 left-0 right-0 text-center pointer-events-none z-10">
-        <span className="font-mono text-[10px] text-zinc-700">type  battle  to disengage</span>
+        <span className="font-mono text-xs text-zinc-450">type  battle  to disengage</span>
       </div>
     </div>
   )

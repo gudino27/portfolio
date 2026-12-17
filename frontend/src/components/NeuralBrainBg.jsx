@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { battle, uiState } from '../battleState'
+import { prefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
 // ── Window sync ──────────────────────────────────────────────────
 const WIN_KEY = 'neural_windows'
@@ -460,6 +461,8 @@ export default function NeuralBrainBg({className=''}) {
     const ctx=canvas.getContext('2d')
     let raf, rotY=Array(6).fill(0).map((_,i)=>i*Math.PI/3)
     let visible=false, frameCount=0
+    // reduced motion: draw once, then again only after a resize
+    const still=prefersReducedMotion(); let stillDrawn=false
     const obsV=new IntersectionObserver(([e])=>{visible=e.isIntersecting},{threshold:0})
     obsV.observe(canvas.parentElement||canvas)
 
@@ -467,7 +470,7 @@ export default function NeuralBrainBg({className=''}) {
       const w=canvas.parentElement?.offsetWidth||canvas.offsetWidth
       const h=canvas.parentElement?.offsetHeight||canvas.offsetHeight
       if(!w||!h) return
-      canvas.width=w;canvas.height=h;stateRef.current=buildBrain(w,h)
+      canvas.width=w;canvas.height=h;stateRef.current=buildBrain(w,h);stillDrawn=false
       rotY=Array(6).fill(0).map((_,i)=>i*Math.PI/3)
     }
     resize()
@@ -487,6 +490,7 @@ export default function NeuralBrainBg({className=''}) {
     const draw=()=>{
       raf=requestAnimationFrame(draw)
       if(!visible) return
+      if(still&&stillDrawn) return
       frameCount++
       if(uiState.sphereDragging && frameCount%1.5!==0) return
       const s=stateRef.current;if(!s) return
@@ -660,6 +664,7 @@ export default function NeuralBrainBg({className=''}) {
       if(_hitState) drawGlitch(ctx,cx,cy,lobeR,_hitState.age,_hitState.fc)
 
       drawHUD(ctx,W,H,cx,cy,lobeR,frame,nodes,edges,linked,fc,overlapping)
+      stillDrawn=true
     }
 
     draw()

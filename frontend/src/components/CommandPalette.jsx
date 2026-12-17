@@ -1,13 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { Search, ArrowRight, BookOpen, Terminal, FileText, Github, Mail } from 'lucide-react'
 
 const NAV_ITEMS = [
   { id: 'about',      label: 'About' },
-  { id: 'projects',   label: 'Projects' },
-  { id: 'techstack',  label: 'Tech Stack' },
+  { id: 'work',       label: 'Work' },
   { id: 'experience', label: 'Experience' },
   { id: 'education',  label: 'Education' },
+  { id: 'recent',     label: 'Recent commits' },
   { id: 'contact',    label: 'Contact' },
 ]
 
@@ -87,46 +86,38 @@ export default function CommandPalette({ open, onClose, onTerminal, onCaseStudy 
   }, {})
 
   return (
-    <AnimatePresence>
+    <>
       {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[99995] flex items-start justify-center pt-[15vh] px-4"
+        <div
+          className="anim-fade-in fixed inset-0 z-[99995] flex items-start justify-center pt-[15vh] px-4"
           style={{ background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(6px)' }}
           onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
         >
-          <motion.div
-            initial={{ y: -10, opacity: 0, scale: 0.97 }}
-            animate={{ y: 0,  opacity: 1, scale: 1 }}
-            exit={{ y: -10,   opacity: 0, scale: 0.97 }}
-            transition={{ duration: 0.18, ease: [0.32, 0.72, 0, 1] }}
-            className="w-full max-w-xl bg-zinc-950 border border-zinc-700/60 rounded-2xl overflow-hidden shadow-2xl"
+          <div
+            className="anim-pop-in w-full max-w-xl bg-zinc-950 border border-zinc-700/60 rounded-2xl overflow-hidden shadow-2xl"
           >
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-zinc-800">
-              <Search size={14} className="text-zinc-500 shrink-0" />
+              <Search size={14} className="text-zinc-450 shrink-0" />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 onKeyDown={onKeyDown}
                 placeholder="Search sections, case studies, actions..."
-                className="flex-1 bg-transparent font-mono text-sm text-zinc-100 placeholder-zinc-600 outline-none"
+                className="flex-1 bg-transparent font-mono text-sm text-zinc-100 placeholder-zinc-500 outline-none"
                 spellCheck={false}
                 autoComplete="off"
               />
-              <kbd className="font-mono text-[10px] text-zinc-600 border border-zinc-800 rounded px-1.5 py-0.5">ESC</kbd>
+              <kbd className="font-mono text-xs text-zinc-450 border border-zinc-800 rounded px-1.5 py-0.5">ESC</kbd>
             </div>
 
             <div ref={listRef} className="max-h-80 overflow-y-auto py-2" style={{ scrollbarWidth: 'thin' }}>
               {filtered.length === 0 ? (
-                <p className="px-4 py-8 text-center font-mono text-xs text-zinc-600">no results for "{query}"</p>
+                <p className="px-4 py-8 text-center font-mono text-xs text-zinc-450">no results for "{query}"</p>
               ) : (
                 Object.entries(grouped).map(([group, items]) => (
                   <div key={group}>
-                    <p className="px-4 pt-3 pb-1 font-mono text-[10px] text-zinc-600 uppercase tracking-widest">{group}</p>
+                    <p className="px-4 pt-3 pb-1 font-mono text-xs text-zinc-450 uppercase tracking-widest">{group}</p>
                     {items.map(item => {
                       const Icon = item.icon
                       const active = item.flatIdx === activeIdx
@@ -140,9 +131,9 @@ export default function CommandPalette({ open, onClose, onTerminal, onCaseStudy 
                             active ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:bg-zinc-800/50'
                           }`}
                         >
-                          <Icon size={14} className={active ? 'text-wsu-400' : 'text-zinc-600'} />
+                          <Icon size={14} className={active ? 'text-wsu-400' : 'text-zinc-450'} />
                           <span className="text-sm">{item.label}</span>
-                          {active && <ArrowRight size={12} className="ml-auto text-zinc-600" />}
+                          {active && <ArrowRight size={12} className="ml-auto text-zinc-450" />}
                         </button>
                       )
                     })}
@@ -152,17 +143,17 @@ export default function CommandPalette({ open, onClose, onTerminal, onCaseStudy 
             </div>
 
             <div className="flex items-center gap-3 px-4 py-2.5 border-t border-zinc-800">
-              <span className="font-mono text-[10px] text-zinc-700">
+              <span className="font-mono text-xs text-zinc-450">
                 <kbd className="border border-zinc-800 rounded px-1 mr-0.5">↑↓</kbd> navigate
               </span>
-              <span className="font-mono text-[10px] text-zinc-700">
+              <span className="font-mono text-xs text-zinc-450">
                 <kbd className="border border-zinc-800 rounded px-1 mr-0.5">↵</kbd> select
               </span>
-              <span className="font-mono text-[10px] text-zinc-700 ml-auto">⌘K to open</span>
+              <span className="font-mono text-xs text-zinc-450 ml-auto">⌘K to open</span>
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   )
 }

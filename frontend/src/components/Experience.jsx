@@ -1,195 +1,71 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import useInView from '../hooks/useInView'
-
-const entries = [
+// Experience and education in one place. Dates and titles match the resume.
+const jobs = [
   {
-    role: 'IT Infrastructure Manager',
-    org: 'Master Build Cabinets LLC',
-    year: '2019',
-    yearSub: '2019 – 2025',
-    category: 'Part-time · IT',
-    desc: 'Maintained internal IT systems, networking, and workstations. Built foundational DevOps practices that informed later infrastructure work at Gudino Custom Woodworking.',
+    role: 'Software Developer and IT',
+    org: 'Gudino Custom Woodworking LLC, part-time',
+    when: 'January 2025 to now',
+    desc: 'Built and run the shop’s whole web platform: a bilingual customer site with a 2D/3D kitchen designer, live pricing, quote requests and booking, and a back office as a 16-tab admin panel and a native SwiftUI iPhone app (invoices with PDF receipts, a time clock with approvals and overtime, project timelines). One Express and SQLite API sends the email, SMS and push notifications, self-hosted in Docker behind nginx and a Cloudflare Tunnel with zero-downtime deploys. I also run the shop’s IT, n8n workflows and SEO monitoring.',
   },
   {
     role: 'Student Manager',
-    org: 'WSU Catering',
-    year: '2022',
-    yearSub: '2022 – Present',
-    category: 'Part-time · Leadership',
-    desc: 'Promoted from server to Student Manager within 1.5 years. Leads teams of 5 to 30 for WSU events of 5 to 1,000+ guests, and keeps an event on track when plans change.',
+    org: 'WSU Catering, part-time',
+    when: '2022 to now',
+    desc: 'Promoted from server to student manager within a year and a half. I lead teams of 5 to 30 at WSU events of 5 to over 1,000 guests and keep an event on track when plans change.',
   },
   {
-    role: 'Software Engineer',
-    org: 'Gudino Custom Woodworking LLC',
-    year: 'NOW',
-    yearSub: 'May 2025 – Present',
-    category: 'Part-time · Software',
-    desc: 'Built and run the shop\'s whole web platform: a bilingual customer site (portfolio, 2D/3D kitchen designer with live pricing, quote requests, appointment booking) and a back office delivered as a 16-tab web admin panel and a native SwiftUI iOS app (invoices with PDF receipts, time clock with approvals and overtime, project timelines). One Express + SQLite API sends the email, SMS and push notifications; self-hosted in Docker behind nginx and a Cloudflare Tunnel with zero-downtime deploys. Also run the shop\'s IT, N8N workflows and SEO monitoring.',
+    role: 'IT Infrastructure Manager',
+    org: 'Master Build Cabinets LLC, part-time',
+    when: '2019 to 2025',
+    desc: 'Maintained the internal systems, network and workstations; the DevOps habits I use at Gudino Custom started here.',
   },
 ]
 
-const n = entries.length
+const completed = [
+  'Computer Architecture (CPT S 260)', 'Data Mining (315)', 'Automata and Formal Languages (317)',
+  'Software Engineering I (322)', 'Cybersecurity and Cryptography (327)', 'Algorithms (350)',
+  'Programming Language Design (355)', 'Systems Programming (360)', 'Parallel Computing (411)',
+  'Software Design Project I (421)', 'Machine Learning (437)', 'Artificial Intelligence (440)',
+  'Computer Networks and Security (455)', 'Web Development (489)',
+]
+const fall2026 = [
+  'Professional Skills for Computing Engineers (302)', 'Big Data (415)', 'Software Design Project II (423)',
+  'Database Systems (451)', 'Graph Theory (453)',
+]
 
 export default function Experience() {
-  const [ref, inView] = useInView()
-  const inViewRef = useRef(false)
-  const timelineRef = useRef(null)
-  const lineRef = useRef(null)
-  const rowRefs = useRef([])
-  const [activeIdx, setActiveIdx] = useState(0)
-
-  useEffect(() => { inViewRef.current = inView }, [inView])
-
-  useEffect(() => {
-    const update = () => {
-      if (!timelineRef.current || !lineRef.current) return
-      const { top, height } = timelineRef.current.getBoundingClientRect()
-      const focus = window.innerHeight * 0.55
-
-      // Continuous 0-1 progress: 0 = section top at focus, 1 = section bottom at focus
-      const progress = Math.max(0, Math.min(1, (focus - top) / height))
-
-      // Line height as % of container: set directly, no CSS transition
-      lineRef.current.style.height = `${progress * 100}%`
-
-      // Each entry opacity driven directly by distance below the line tip
-      rowRefs.current.forEach((el, i) => {
-        if (!el) return
-        const entryPos = (i + 0.5) / n
-        const distBelow = Math.max(0, entryPos - progress)
-        const opacity = inViewRef.current ? Math.max(0.08, 1 - distBelow * 2.4) : 0
-        el.style.opacity = opacity
-      })
-
-      // Discrete active index for text/card color transitions
-      const next = Math.min(n - 1, Math.max(0, Math.floor(progress * n)))
-      setActiveIdx(next)
-    }
-
-    window.addEventListener('scroll', update, { passive: true })
-    update()
-    return () => window.removeEventListener('scroll', update)
-  }, [])
-
-  // Re-run update when inView flips on so initial opacities apply
-  useEffect(() => {
-    if (!inView) return
-    window.dispatchEvent(new Event('scroll'))
-  }, [inView])
-
   return (
-    <section id="experience" className="relative py-20 sm:py-28 px-5 sm:px-6 overflow-hidden">
-      <div className="absolute inset-0 bg-zinc-950" />
-      <div className="absolute top-0 left-1/4 w-[600px] h-[400px] bg-wsu-600/[0.07] rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-[500px] h-[300px] bg-violet-700/[0.06] rounded-full blur-[90px] pointer-events-none" />
+    <section id="experience" className="px-5 sm:px-8 py-16 sm:py-24 border-t border-rule">
+      <div className="max-w-[68rem] mx-auto grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-x-12 gap-y-8">
+        <h2 className="font-cond font-semibold text-[2.4rem] leading-none tracking-tight">Experience</h2>
+        <ol className="space-y-10 max-w-[62ch]">
+          {jobs.map(j => (
+            <li key={j.role}>
+              <h3 className="font-semibold text-[1.15rem]">{j.role}</h3>
+              <p className="text-sm text-muted">{j.org}; {j.when}</p>
+              <p className="mt-2">{j.desc}</p>
+            </li>
+          ))}
+        </ol>
 
-      <div className="relative max-w-5xl mx-auto" ref={ref}>
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-16 sm:mb-20"
-        >
-          <p className="section-label">// career</p>
-          <h2 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-            My career &amp;{' '}
-            <span className="gradient-text">experience</span>
-          </h2>
-        </motion.div>
-
-        <div className="relative" ref={timelineRef}>
-          {/* Timeline: track + growing line + dot at tip */}
-          <div
-            className="absolute left-1/2 -translate-x-1/2 top-0 hidden md:block"
-            style={{ width: 1, height: '100%' }}
-          >
-            {/* Background track */}
-            <div className="absolute inset-0 bg-zinc-800/40" />
-            {/* Growing crimson fill: height set directly from scroll, no CSS transition */}
-            <div
-              ref={lineRef}
-              className="absolute top-0 left-0 w-full"
-              style={{
-                height: '0%',
-                background: 'linear-gradient(to bottom, rgba(220,18,48,0.9), rgba(220,18,48,0.6))',
-                boxShadow: '0 0 6px rgba(220,18,48,0.35)',
-              }}
-            >
-              {/* Dot lives at bottom of the line: moves with it for free */}
-              <div
-                className="absolute left-1/2"
-                style={{
-                  bottom: -7,
-                  transform: 'translateX(-50%)',
-                  width: 14,
-                  height: 14,
-                  borderRadius: '50%',
-                  background: 'radial-gradient(circle at 40% 35%, #ff3358, #DC1230)',
-                  boxShadow: '0 0 14px rgba(220,18,48,0.95), 0 0 30px rgba(220,18,48,0.5)',
-                  zIndex: 10,
-                }}
-              />
-            </div>
+        <h2 id="education" className="font-cond font-semibold text-[2.4rem] leading-none tracking-tight mt-6 lg:mt-10">Education</h2>
+        <div className="space-y-6 max-w-[62ch] lg:mt-10">
+          <div>
+            <h3 className="font-semibold text-[1.15rem]">B.S. in Computer Science, Washington State University</h3>
+            <p className="text-sm text-muted">August 2022 to December 2026</p>
           </div>
-
-          <div className="space-y-14 sm:space-y-20">
-            {entries.map(({ role, org, year, yearSub, category, desc }, i) => {
-              const isActive = i === activeIdx
-              const isPast = i < activeIdx
-
-              return (
-                <div
-                  key={role}
-                  ref={el => rowRefs.current[i] = el}
-                  style={{ opacity: 0 }}
-                >
-                  <motion.div
-                    initial={{ y: 20 }}
-                    animate={inView ? { y: 0 } : {}}
-                    transition={{ duration: 0.5, delay: 0.1 + i * 0.1 }}
-                    className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 md:gap-8 items-start"
-                  >
-                    {/* Left */}
-                    <div className="md:text-right">
-                      <h3 className={`font-bold text-base sm:text-lg leading-snug transition-colors duration-700 ${isActive ? 'text-zinc-100' : 'text-zinc-300'}`}>
-                        {role}
-                      </h3>
-                      <p className={`text-sm mt-0.5 transition-colors duration-700 ${isActive ? 'text-zinc-400' : 'text-zinc-500'}`}>{org}</p>
-                      <p className="text-zinc-600 text-xs mt-1 font-mono">{category}</p>
-                    </div>
-
-                    {/* Center year */}
-                    <div className="flex flex-col items-center gap-1 min-w-[80px]">
-                      <span
-                        className={`font-mono font-black text-xl sm:text-2xl tracking-tight transition-all duration-700 ${
-                          isActive ? 'text-wsu-400' : isPast ? 'text-zinc-400' : 'text-zinc-600'
-                        }`}
-                        style={isActive ? { textShadow: '0 0 20px rgba(220,18,48,0.55)' } : {}}
-                      >
-                        {year}
-                      </span>
-                      <span className="text-zinc-600 text-[10px] font-mono whitespace-nowrap">{yearSub}</span>
-                      {/* Small static marker dot so the center col has consistent height */}
-                      <div className="w-2 h-2 rounded-full mt-1 hidden md:block bg-zinc-800 border border-zinc-700" />
-                    </div>
-
-                    {/* Right */}
-                    <div
-                      className={`rounded-xl transition-all duration-700 ${
-                        isActive
-                          ? 'bg-wsu-500/[0.05] border border-wsu-500/20 p-4 shadow-[0_0_30px_-10px_rgba(220,18,48,0.22)]'
-                          : 'p-0'
-                      }`}
-                    >
-                      <p className={`text-sm leading-relaxed transition-colors duration-700 ${isActive ? 'text-zinc-300' : 'text-zinc-500'}`}>
-                        {desc}
-                      </p>
-                    </div>
-                  </motion.div>
-                </div>
-              )
-            })}
+          <div>
+            <h4 className="font-semibold">Completed</h4>
+            <p className="mt-1 text-muted">{completed.join('; ')}.</p>
+          </div>
+          <div>
+            <h4 className="font-semibold">Fall 2026</h4>
+            <p className="mt-1 text-muted">{fall2026.join('; ')}.</p>
+          </div>
+          <div>
+            <h3 className="font-semibold text-[1.15rem]">AWS Certified Cloud Practitioner</h3>
+            <p className="text-sm text-muted">December 2025.{' '}
+              <a href="https://cp.certmetrics.com/amazon/en/public/verify/credential/e1e429c95b7542fda23e01c4ecee6303" target="_blank" rel="noopener noreferrer" className="text-accent underline">Verify the credential</a>
+            </p>
           </div>
         </div>
       </div>

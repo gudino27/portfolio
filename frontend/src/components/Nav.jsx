@@ -1,150 +1,100 @@
 import { useState, useEffect } from 'react'
 import { Menu, X, Search } from 'lucide-react'
+import ThemeToggle from './ThemeToggle'
 
 const links = [
-  { label: 'About',      href: '#about' },
-  { label: 'My Work',    href: '#projects' },
-  { label: 'Tech Stack', href: '#techstack' },
-  { label: 'My Career',  href: '#experience' },
+  { label: 'Work',       href: '#work' },
+  { label: 'Experience', href: '#experience' },
   { label: 'Contact',    href: '#contact' },
 ]
 
 export default function Nav({ onTerminal, onPalette }) {
-  const [scrolled, setScrolled]     = useState(false)
-  const [open, setOpen]             = useState(false)
-  const [activeHref, setActiveHref] = useState('')
+  const [scrolled, setScrolled] = useState(false)
+  const [open, setOpen]         = useState(false)
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 40)
+    const handler = () => setScrolled(window.scrollY > 24)
+    handler()
     window.addEventListener('scroll', handler, { passive: true })
     return () => window.removeEventListener('scroll', handler)
   }, [])
 
-  useEffect(() => {
-    const observers = links.map(({ href }) => {
-      const el = document.querySelector(href)
-      if (!el) return null
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActiveHref(href) },
-        { rootMargin: '-35% 0px -60% 0px' }
-      )
-      obs.observe(el)
-      return obs
-    })
-    return () => observers.forEach(obs => obs?.disconnect())
-  }, [])
+  const tool = 'inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-rule text-muted hover:text-ink hover:border-muted font-mono text-xs transition-colors'
 
   return (
     <>
-    <a
-      href="#main"
-      className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-wsu-500 focus:text-white focus:text-sm focus:font-medium"
-    >
-      Skip to content
-    </a>
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/60' : ''
-      }`}
-    >
-      <nav className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="#" className="font-mono text-wsu-400 font-medium tracking-tight text-sm">
-          Jaime<span className="text-zinc-500">@WSU</span>
-        </a>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-ink focus:text-paper focus:text-sm"
+      >
+        Skip to content
+      </a>
+      <header className={`fixed top-0 inset-x-0 z-50 bg-paper px-5 sm:px-8 transition-[border-color] ${scrolled ? 'border-b border-rule' : 'border-b border-transparent'}`}>
+        <nav className="max-w-[68rem] mx-auto h-14 flex items-center justify-between gap-6">
+          <a href="#top" className="font-cond font-semibold text-[1.05rem] tracking-tight text-ink no-underline">
+            Jaime Gudino
+          </a>
 
-        {/* Desktop links */}
-        <ul className="hidden md:flex items-center gap-8">
-          {links.map((l) => {
-            const isActive = activeHref === l.href
-            return (
+          <ul className="hidden md:flex items-center gap-7 text-[0.95rem]">
+            {links.map(l => (
               <li key={l.href}>
-                <a
-                  href={l.href}
-                  className={`relative text-sm transition-colors duration-200 ${
-                    isActive ? 'text-zinc-100' : 'text-zinc-400 hover:text-zinc-100'
-                  }`}
-                >
-                  {l.label}
-                  {isActive && (
-                    <span
-                      key={l.href}
-                      className="nav-underline absolute -bottom-1 left-0 right-0 h-px"
-                      style={{ background: 'linear-gradient(90deg, rgba(220,18,48,0.9), rgba(255,51,88,0.6))' }}
-                    />
-                  )}
-                </a>
-              </li>
-            )
-          })}
-        </ul>
-
-        <div className="hidden md:flex items-center gap-2">
-          <button
-            onClick={onTerminal}
-            title="Open terminal  (`)"
-            aria-label="Open terminal"
-            className="px-2.5 py-1.5 rounded-md border border-zinc-800 text-zinc-600 font-mono text-xs hover:border-zinc-600 hover:text-zinc-300 transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-wsu-400"
-          >
-            &gt;_
-          </button>
-          <button
-            onClick={onPalette}
-            title="Command palette  (⌘K)"
-            aria-label="Open command palette"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-800 text-zinc-500 font-mono text-xs hover:border-zinc-600 hover:text-zinc-300 transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-wsu-400"
-          >
-            <Search size={12} />
-            <span>⌘K</span>
-          </button>
-        </div>
-
-        {/* Mobile menu toggle */}
-        <button
-          className="md:hidden text-zinc-400 hover:text-zinc-100"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle menu"
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
-      </nav>
-
-      {/* Mobile menu */}
-      {open && (
-        <div className="animate-mobile-menu md:hidden bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800 px-6 pb-6">
-          <ul className="flex flex-col gap-4 pt-2">
-            {links.map((l) => (
-              <li key={l.href}>
-                <a
-                  href={l.href}
-                  className="text-zinc-400 hover:text-zinc-100 transition-colors"
-                  onClick={() => setOpen(false)}
-                >
-                  {l.label}
-                </a>
+                <a href={l.href} className="text-muted hover:text-ink no-underline transition-colors">{l.label}</a>
               </li>
             ))}
             <li>
-              <a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-wsu-400 font-medium"
-              >
-                Resume →
+              <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                Resume
               </a>
             </li>
-            <li>
-              <button
-                onClick={() => { setOpen(false); onPalette() }}
-                className="flex items-center gap-2 text-zinc-400 hover:text-zinc-100 transition-colors"
-              >
-                <Search size={14} /> Command palette
-              </button>
-            </li>
           </ul>
-        </div>
-      )}
-    </header>
+
+          <div className="hidden md:flex items-center gap-2">
+            <ThemeToggle />
+            <button type="button" onClick={onTerminal} title="Terminal (`)" aria-label="Open the terminal" className={tool}>
+              &gt;_
+            </button>
+            <button type="button" onClick={onPalette} title="Command palette (⌘K)" aria-label="Open the command palette" className={tool}>
+              <Search size={12} /> ⌘K
+            </button>
+          </div>
+
+          <div className="md:hidden flex items-center gap-2">
+            <ThemeToggle />
+            <button
+              type="button"
+              className="-m-2 p-2 text-muted hover:text-ink"
+              onClick={() => setOpen(o => !o)}
+              aria-label={open ? 'Close the menu' : 'Open the menu'}
+              aria-expanded={open}
+            >
+              {open ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </nav>
+
+        {open && (
+          <div className="md:hidden border-t border-rule bg-paper px-5 pb-5">
+            <ul className="flex flex-col gap-3 pt-3">
+              {links.map(l => (
+                <li key={l.href}>
+                  <a href={l.href} className="block py-1 text-ink no-underline" onClick={() => setOpen(false)}>{l.label}</a>
+                </li>
+              ))}
+              <li><a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="block py-1 text-accent">Resume</a></li>
+              <li>
+                <button type="button" onClick={() => { setOpen(false); onTerminal() }} className="flex items-center gap-2 py-1 text-ink">
+                  <span aria-hidden="true" className="font-mono text-sm">&gt;_</span> Terminal
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => { setOpen(false); onPalette() }} className="flex items-center gap-2 py-1 text-ink">
+                  <Search size={14} /> Command palette
+                </button>
+              </li>
+            </ul>
+          </div>
+        )}
+      </header>
     </>
   )
 }

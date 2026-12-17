@@ -1,41 +1,8 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import useInView from '../hooks/useInView'
-import { Mail, Github, FileText, ExternalLink, Send, CheckCircle, AlertCircle, Loader } from 'lucide-react'
 
-const links = [
-  {
-    icon: Mail,
-    label: 'Email',
-    value: 'jaime@jaimegudino.com',
-    href: 'mailto:jaime@jaimegudino.com',
-    desc: 'Best for research & collaboration',
-  },
-  {
-    icon: Github,
-    label: 'GitHub',
-    value: 'github.com/gudino27',
-    href: 'https://github.com/gudino27',
-    desc: 'Source code & projects',
-  },
-  {
-    icon: FileText,
-    label: 'Resume',
-    value: 'View PDF',
-    href: '/resume.pdf',
-    desc: 'Full work history & credentials',
-    external: true,
-  },
-]
-
-const inputCls = `
-  w-full bg-zinc-800/60 border border-zinc-700 rounded-lg px-3.5 py-2.5
-  text-sm text-zinc-200 placeholder-zinc-600 outline-none
-  focus:border-wsu-500/60 focus:bg-zinc-800 transition-colors
-`.trim()
+const inputCls = 'w-full rounded-md border border-rule bg-surface px-3 py-2 text-ink placeholder:text-muted focus:border-accent'
 
 export default function Contact() {
-  const [ref, inView] = useInView()
   const [status, setStatus] = useState('idle')
 
   const onSubmit = async (e) => {
@@ -59,152 +26,62 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="py-24 px-6">
-      <div className="max-w-5xl mx-auto" ref={ref}>
-
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-14"
-        >
-          <p className="section-label justify-center flex">// contact</p>
-          <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-100">
-            LET&apos;S <span className="gradient-text">CONNECT</span>
-          </h2>
-          <p className="text-zinc-400 mt-4 max-w-xl mx-auto leading-relaxed text-sm">
-            Open to research collaborations, internship opportunities, and conversations about
-            production systems, ML, or interesting engineering problems.
+    <section id="contact" className="px-5 sm:px-8 py-16 sm:py-24 border-t border-rule">
+      <div className="max-w-[68rem] mx-auto grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-x-12 gap-y-8">
+        <div className="space-y-4">
+          <h2 className="font-cond font-semibold text-[2.4rem] leading-none tracking-tight">Contact</h2>
+          <p className="max-w-[40ch]">
+            I finished my degree in December and am looking for full-time software work. Email is the fastest way to reach
+            me.
           </p>
-        </motion.div>
+          <p><a href="mailto:jaime@jaimegudino.com" className="text-accent underline">jaime@jaimegudino.com</a></p>
+          <p className="flex flex-wrap gap-x-5 gap-y-1">
+            <a href="https://github.com/gudino27" target="_blank" rel="noopener noreferrer" className="text-accent underline">GitHub</a>
+            <a href="https://linkedin.com/in/jaime-gudino" target="_blank" rel="noopener noreferrer" className="text-accent underline">LinkedIn</a>
+            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="text-accent underline">Resume (PDF)</a>
+          </p>
+          <p className="text-sm text-muted">Pullman, Washington; open to remote and hybrid roles.</p>
+        </div>
 
-        <div className="grid lg:grid-cols-2 gap-8 items-start">
-
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="flex flex-col gap-3"
-          >
-            {links.map(({ icon: Icon, label, value, href, desc, external }, i) => (
-              <motion.a
-                key={label}
-                href={href}
-                target={external ? '_blank' : undefined}
-                rel={external ? 'noopener noreferrer' : undefined}
-                initial={{ opacity: 0, x: -15 }}
-                animate={inView ? { opacity: 1, x: 0 } : {}}
-                transition={{ duration: 0.4, delay: 0.2 + i * 0.08 }}
-                className="card-hover group flex items-center gap-4 p-5 no-underline"
-              >
-                <div className="w-11 h-11 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center shrink-0 group-hover:bg-wsu-500/10 group-hover:border-wsu-500/30 transition-all duration-200">
-                  <Icon size={18} className="text-zinc-400 group-hover:text-wsu-400 transition-colors" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-zinc-200 text-sm flex items-center gap-1.5 mb-0.5">
-                    {label}
-                    {external && <ExternalLink size={11} className="text-zinc-600" />}
-                  </div>
-                  <div className="text-sm font-mono truncate" style={{ color: 'var(--wsu-400, #ff3358)' }}>{value}</div>
-                  <div className="text-zinc-600 text-xs mt-0.5">{desc}</div>
-                </div>
-              </motion.a>
-            ))}
-
-            <p className="text-zinc-600 text-sm mt-2 pl-1">
-              Based in Pullman, WA &middot; Open to remote &amp; hybrid
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="card"
-          >
-            {status === 'success' ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
-                  <CheckCircle size={26} className="text-emerald-400" />
-                </div>
-                <div>
-                  <p className="font-semibold text-zinc-100 mb-1">Message sent!</p>
-                  <p className="text-zinc-500 text-sm">I&apos;ll get back to you as soon as possible.</p>
-                </div>
-                <button
-                  onClick={() => setStatus('idle')}
-                  className="font-mono text-xs text-zinc-500 hover:text-zinc-300 transition-colors mt-2"
-                >
-                  Send another
-                </button>
+        <div className="max-w-[40rem]">
+          {status === 'success' ? (
+            <div role="status" className="space-y-3">
+              <p className="font-semibold">Message sent.</p>
+              <p className="text-muted">I will reply to the email you gave.</p>
+              <button type="button" onClick={() => setStatus('idle')} className="text-accent underline">Send another message</button>
+            </div>
+          ) : (
+            <form onSubmit={onSubmit} className="space-y-4">
+              <input type="hidden" name="botcheck" value="" />
+              <input type="hidden" name="subject" value="Portfolio Contact — Hiring Inquiry" />
+              <div className="grid sm:grid-cols-2 gap-4">
+                <label className="block">
+                  <span className="block text-sm font-semibold mb-1">Name</span>
+                  <input type="text" name="name" autoComplete="name" required className={inputCls} />
+                </label>
+                <label className="block">
+                  <span className="block text-sm font-semibold mb-1">Email</span>
+                  <input type="email" name="email" autoComplete="email" required className={inputCls} />
+                </label>
               </div>
-            ) : (
-              <form onSubmit={onSubmit} className="flex flex-col gap-5">
-                <input type="hidden" name="botcheck" value="" />
-                <input type="hidden" name="subject" value="Portfolio Contact — Hiring Inquiry" />
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider">Name</label>
-                    <input
-                      type="text"
-                      name="name"
-                      required
-                      placeholder="Your name"
-                      className={inputCls}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider">Email</label>
-                    <input
-                      type="email"
-                      name="email"
-                      required
-                      placeholder="your@email.com"
-                      className={inputCls}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider">Message</label>
-                  <textarea
-                    name="message"
-                    required
-                    rows={5}
-                    placeholder="Tell me about the role, team, or opportunity you have in mind..."
-                    className={`${inputCls} resize-none`}
-                  />
-                </div>
-
-                {status === 'error' && (
-                  <div className="flex items-center gap-2 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-                    <AlertCircle size={13} className="shrink-0" />
-                    Something went wrong. Try emailing directly at jaime@jaimegudino.com
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={status === 'submitting'}
-                  className="btn-primary justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {status === 'submitting' ? (
-                    <>
-                      <Loader size={15} className="animate-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <Send size={15} />
-                      Send Message
-                    </>
-                  )}
-                </button>
-              </form>
-            )}
-          </motion.div>
-
+              <label className="block">
+                <span className="block text-sm font-semibold mb-1">Message</span>
+                <textarea name="message" required rows={5} placeholder="The role, the team, or what you would like to talk about" className={`${inputCls} resize-y`} />
+              </label>
+              {status === 'error' && (
+                <p role="alert" className="text-sm text-accent">
+                  The message did not send. Email me at jaime@jaimegudino.com instead.
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={status === 'submitting'}
+                className="rounded-md bg-ink text-paper px-5 py-2.5 font-medium hover:opacity-90 disabled:opacity-50"
+              >
+                {status === 'submitting' ? 'Sending…' : 'Send message'}
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </section>
